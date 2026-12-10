@@ -1,0 +1,136 @@
+# IBKR Options Daytrader Configuration
+# Defaults are locked to Paper Trading (paper_auto) for safety.
+
+[mode]
+# Allowed: "paper_auto", "live_confirm", "live_auto"
+execution_mode = "paper_auto"
+# Explicit safety unlock required when execution_mode = "live_auto"
+allow_live_auto = false
+# Never allow automated trades on delayed quotes unless explicitly testing paper logic
+allow_delayed_paper_testing = false
+
+[ibkr]
+host = "127.0.0.1"
+# "auto" probes IB Gateway first, then TWS for the active paper/live tier.
+# Allowed: "auto", "gateway", "tws"
+connection_target = "auto"
+tws_paper_port = 7497
+gateway_paper_port = 4002
+tws_live_port = 7496
+gateway_live_port = 4001
+client_id = 17
+dashboard_client_id = 18
+connect_timeout_sec = 8.0
+# Account ID optional; empty uses first connected IBKR account
+account_id = ""
+# Fallback CAD -> USD rate if IBKR ExchangeRate tag is unavailable
+fallback_cad_to_usd = 0.72
+# Use IBKR Adaptive algo for multi-leg / limit entries when supported
+use_adaptive_algo = true
+
+[session]
+timezone = "America/New_York"
+premarket_scan_time = "09:15"
+entry_start_time = "09:35"
+entry_cutoff_time = "15:30"
+index_range_start_time = "10:30"
+index_range_cutoff_time = "14:30"
+eod_flatten_time = "15:50"
+eod_audit_time = "15:55"
+session_end_time = "16:00"
+scan_interval_sec = 60
+watchlist_refresh_sec = 900
+monitor_interval_sec = 3
+
+[watchlist]
+pinned_symbols = ["SPY", "QQQ"]
+max_total_symbols = 12
+min_underlying_price = 20.0
+min_rvol = 1.5
+min_gap_pct = 1.5
+max_option_spread_pct = 2.5
+max_sub2_option_spread_abs = 0.10
+min_option_open_interest = 1000
+min_option_volume = 500
+universe_path = "config/sp500_nasdaq100_universe.json"
+
+[dte]
+index_symbols = ["SPY", "QQQ"]
+index_min_dte = 1
+index_max_dte = 4
+allow_index_0dte_before_et = "13:00"
+stock_min_dte = 5
+stock_max_dte = 14
+# Single-stock 0DTE is permanently banned in risk_gate.py regardless of config.
+
+[strategies]
+# Setup 1 & 2 IV rank threshold separating long calls/puts from debit verticals
+high_iv_rank_threshold = 50.0
+# Setup 3 (SPY/QQQ range / high-IV premium selling)
+index_range_min_iv_rank = 45.0
+index_range_max_adx = 20.0
+trend_min_adx = 22.0
+pullback_atr_mult = 0.25
+# Target option deltas
+long_option_delta_min = 0.45
+long_option_delta_max = 0.60
+debit_spread_long_delta = 0.50
+debit_spread_short_delta = 0.28
+credit_spread_short_delta = 0.22
+credit_spread_wing_width_spy_qqq = 3.0
+iron_condor_short_delta = 0.20
+iron_condor_wing_width_spy_qqq = 3.0
+
+[risk]
+max_risk_pct_per_trade = 0.01
+max_risk_usd_per_trade = 250.0
+max_daily_loss_pct = 0.025
+max_consecutive_losses = 3
+max_open_positions = 3
+max_positions_per_symbol = 1
+max_same_direction_positions = 2
+estimated_commission_per_leg_usd = 0.70
+max_single_leg_spread_pct = 2.5
+max_combo_spread_pct = 4.0
+min_option_mid_price = 0.15
+macro_blackout_minutes = 15
+
+[exits]
+long_stop_loss_pct = 0.28
+long_trail_activation_pct = 0.35
+long_trail_retrace_pct = 0.12
+long_stagnant_minutes = 45
+long_stagnant_band_pct = 0.10
+debit_spread_stop_loss_pct = 0.45
+debit_spread_take_profit_max_pct = 0.65
+credit_take_profit_pct = 0.50
+credit_stop_loss_credit_mult = 2.0
+enable_partial_scale_out = true
+scale_out_fraction = 0.50
+
+[news]
+finnhub_env_var = "FINNHUB_API_KEY"
+rss_feeds = [
+  "https://feeds.finance.yahoo.com/rss/2.0/headline?s=SPY,QQQ&region=US&lang=en-US",
+  "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114",
+  "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&company=&dateb=&owner=include&count=40&output=atom"
+]
+# Optional ISO-8601 ET or UTC timestamps for scheduled high-impact macro releases (FOMC/CPI/NFP/PPI)
+# Example: ["2026-12-16T14:00:00-05:00"]
+macro_event_timestamps = []
+
+[storage]
+db_path = "logs/trading_journal.db"
+jsonl_path = "logs/trades.jsonl"
+audit_dir = "logs/audits"
+
+[dashboard]
+host = "127.0.0.1"
+port = 8765
+sse_interval_sec = 2
+demo_db_path = "logs/demo_journal.db"
+
+[alerts]
+enable_browser_chime = true
+enable_macos_notifications = false
+webhook_url = ""

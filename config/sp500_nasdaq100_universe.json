@@ -1,0 +1,18 @@
+{
+  "description": "Curated liquid S&P 500 & Nasdaq-100 optionable large-cap universe for dynamic news & momentum scanning",
+  "index_benchmarks": ["SPY", "QQQ"],
+  "symbols": [
+    "AAPL", "MSFT", "NVDA", "AMZN", "META", "GOOGL", "GOOG", "TSLA", "AVGO", "AMD",
+    "NFLX", "COST", "ADBE", "CRM", "ORCL", "QCOM", "INTC", "MU", "AMAT", "LRCX",
+    "KLAC", "PANW", "CRWD", "SNOW", "PLTR", "APP", "MRVL", "ARM", "SMCI", "ASML",
+    "JPM", "BAC", "GS", "MS", "WFC", "C", "BLK", "SCHW", "V", "MA",
+    "AXP", "PYPL", "COIN", "HOOD", "SOFI", "XYZ",
+    "UNH", "LLY", "JNJ", "PFE", "MRK", "ABBV", "TMO", "ABT", "AMGN", "GILD",
+    "BMY", "ISRG", "VRTX", "REGN", "MRNA",
+    "XOM", "CVX", "COP", "SLB", "OXY", "EOG", "MPC", "VLO",
+    "WMT", "HD", "LOW", "TGT", "NKE", "SBUX", "MCD", "CMG", "DIS", "BKNG",
+    "UBER", "ABNB", "DASH", "RCL", "DAL", "UAL", "LUV",
+    "CAT", "DE", "BA", "LMT", "RTX", "GE", "HON", "UNP", "UPS", "FDX",
+    "PEP", "KO", "PG", "PM", "MO", "CL", "IBM", "CSCO", "TXN", "NOW"
+  ]
+}

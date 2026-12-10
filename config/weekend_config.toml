@@ -1,0 +1,193 @@
+# Weekend Futures & 24/7 Crypto Lab configuration
+# Fully isolated from config/trading_config.toml (weekday options system).
+# Locked to IBKR PAPER ports by default.
+
+[mode]
+# Only "paper_auto" is accepted by the Weekend Lab. Live ports are refused.
+execution_mode = "paper_auto"
+allow_live_auto = false
+# "ibkr_paxos_hybrid": BTC/ETH/SOL/LINK long 1x spot -> IBKR Paper PAXOS;
+#   DOGE/XRP, shorts, and 2x-3x leverage -> local paper engine on live public quotes.
+# "local_only": every crypto order goes to the local paper engine.
+crypto_execution_target = "ibkr_paxos_hybrid"
+enable_mtf_15m_filter = true
+# Optional auto-flatten of IBKR futures before the 17:00 ET daily maintenance break (Mon-Thu)
+daily_maintenance_flatten = false
+# Use the Practice Tape for futures whenever CME Globex is closed
+enable_practice_tape_when_closed = true
+# Master switch for the auto-bot (can be toggled live from the cockpit)
+auto_bot_enabled = true
+
+[ibkr]
+host = "127.0.0.1"
+# "auto" probes TWS paper (7497) then IB Gateway paper (4002)
+connection_target = "auto"
+tws_paper_port = 7497
+gateway_paper_port = 4002
+client_id = 27
+cockpit_client_id = 28
+cli_client_id = 29
+connect_timeout_sec = 8.0
+account_id = ""
+
+[bankroll]
+virtual_bankroll_usd = 10000.0
+max_risk_pct_per_trade = 0.01
+max_risk_usd_per_trade = 100.0
+max_session_drawdown_pct = 0.03
+max_session_drawdown_usd = 300.0
+max_open_positions = 3
+# Auto-bot may use at most this many of the open slots, so manual trades always have room
+max_auto_positions = 2
+max_same_direction_positions = 2
+max_positions_per_symbol = 1
+fee_drag_warn_pct_of_1r = 20.0
+
+[session]
+timezone = "America/New_York"
+friday_futures_cutoff = "16:50"
+daily_maintenance_flatten_time = "16:55"
+sunday_whip_guard_minutes = 10
+loop_interval_sec = 2.0
+crypto_quote_poll_sec = 3.0
+bar_refresh_active_sec = 30
+bar_refresh_background_sec = 300
+
+[strategies]
+bar_size = "5m"  # "1m" or "5m"
+squeeze_breakout_mode = "AUTO"    # AUTO | SIGNAL_ONLY | OFF
+trend_pullback_mode = "AUTO"
+range_reversion_mode = "AUTO"
+donchian_len = 20
+rvol_min = 1.5
+adx_trend_min = 22.0
+adx_range_max = 20.0
+rsi_low = 25.0
+rsi_high = 75.0
+pullback_atr = 0.35
+atr_stop_mult = 1.2
+reward_r = 2.0
+
+[crypto_fees]
+# IBKR PAXOS: ~0.18% of trade value, minimum $1.75 per order
+paxos_fee_pct = 0.0018
+paxos_min_fee_usd = 1.75
+# Local paper engine (Kraken/Coinbase-style)
+maker_fee_pct = 0.0012
+taker_fee_pct = 0.0026
+slippage_bps = 2.0
+max_leverage = 3.0
+maintenance_margin_rate = 0.005
+
+[cockpit]
+host = "127.0.0.1"
+port = 8766
+sse_interval_sec = 2
+db_path = "logs/weekend_journal.db"
+jsonl_path = "logs/weekend_trades.jsonl"
+tape_cache_path = "logs/globex_tape_cache.json"
+
+# ---------------- Instruments ----------------
+# Margins are conservative estimates for display/risk checks; IBKR is authoritative.
+
+[futures.MES]
+exchange = "CME"
+multiplier = 5.0
+min_tick = 0.25
+initial_margin_usd = 2400.0
+maintenance_margin_usd = 2200.0
+fee_per_side_usd = 0.62
+description = "Micro E-mini S&P 500"
+
+[futures.MNQ]
+exchange = "CME"
+multiplier = 2.0
+min_tick = 0.25
+initial_margin_usd = 3500.0
+maintenance_margin_usd = 3200.0
+fee_per_side_usd = 0.62
+description = "Micro E-mini Nasdaq-100"
+
+[futures.MGC]
+exchange = "COMEX"
+multiplier = 10.0
+min_tick = 0.10
+initial_margin_usd = 1800.0
+maintenance_margin_usd = 1650.0
+fee_per_side_usd = 0.85
+description = "Micro Gold (10 oz)"
+
+[futures.MCL]
+exchange = "NYMEX"
+multiplier = 100.0
+min_tick = 0.01
+initial_margin_usd = 750.0
+maintenance_margin_usd = 680.0
+fee_per_side_usd = 0.85
+description = "Micro WTI Crude Oil (100 bbl)"
+
+[futures.MBT]
+exchange = "CME"
+multiplier = 0.1
+min_tick = 5.0
+initial_margin_usd = 2000.0
+maintenance_margin_usd = 1800.0
+fee_per_side_usd = 2.75
+description = "Micro Bitcoin (0.1 BTC)"
+
+[futures.MET]
+exchange = "CME"
+multiplier = 0.1
+min_tick = 0.50
+initial_margin_usd = 120.0
+maintenance_margin_usd = 110.0
+fee_per_side_usd = 0.45
+description = "Micro Ether (0.1 ETH)"
+
+[crypto.BTC]
+paxos_supported = true
+qty_step = 0.0001
+min_tick = 0.25
+coinbase_product = "BTC-USD"
+kraken_pair = "XBTUSD"
+description = "Bitcoin"
+
+[crypto.ETH]
+paxos_supported = true
+qty_step = 0.001
+min_tick = 0.05
+coinbase_product = "ETH-USD"
+kraken_pair = "ETHUSD"
+description = "Ether"
+
+[crypto.SOL]
+paxos_supported = true
+qty_step = 0.01
+min_tick = 0.01
+coinbase_product = "SOL-USD"
+kraken_pair = "SOLUSD"
+description = "Solana"
+
+[crypto.LINK]
+paxos_supported = true
+qty_step = 0.1
+min_tick = 0.01
+coinbase_product = "LINK-USD"
+kraken_pair = "LINKUSD"
+description = "Chainlink"
+
+[crypto.XRP]
+paxos_supported = false
+qty_step = 1.0
+min_tick = 0.0001
+coinbase_product = "XRP-USD"
+kraken_pair = "XRPUSD"
+description = "XRP (local paper engine)"
+
+[crypto.DOGE]
+paxos_supported = false
+qty_step = 10.0
+min_tick = 0.00001
+coinbase_product = "DOGE-USD"
+kraken_pair = "XDGUSD"
+description = "Dogecoin (local paper engine)"

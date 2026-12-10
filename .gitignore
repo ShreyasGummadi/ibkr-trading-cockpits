@@ -1,0 +1,22 @@
+# Runtime journals, SQLite DBs, audits, and local CSRF tokens
+logs/
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.jsonl
+.options_csrf_token
+.weekend_csrf_token
+
+# Secrets & environment
+.env
+.env.*
+
+# Python & OS artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.DS_Store
